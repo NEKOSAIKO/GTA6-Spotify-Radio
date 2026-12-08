@@ -1,0 +1,10 @@
+.tools/
+dist/
+spotify-data/
+*.exe
+*.elf
+*.o
+*.log
+config.json
+config.local.json
+credentials.json

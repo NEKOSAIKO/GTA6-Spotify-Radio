@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTA VI Spotify Radio</title>
+<style>
+  :root {
+    --bg: #0c0d12;
+    --card: rgba(22, 24, 34, 0.88);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --text: #f3f4f8;
+    --muted: #98a0b5;
+    --green: #1db954;
+    --green-hover: #22d361;
+    --pink: #ff3e8d;
+    --cyan: #22d3ee;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans", sans-serif;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(255, 62, 141, 0.16), transparent 38%),
+      radial-gradient(circle at 88% 15%, rgba(34, 211, 238, 0.14), transparent 38%),
+      radial-gradient(circle at 50% 100%, rgba(29, 185, 84, 0.12), transparent 45%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 18px 20px 24px;
+    user-select: none;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #1db954 0%, #0ea5e9 65%, #ff3e8d 100%);
+    display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #091015;
+    box-shadow: 0 6px 20px rgba(29, 185, 84, 0.35);
+  }
+  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  .brand .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lang-bar {
+    display: flex; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
+    border-radius: 999px; padding: 3px; gap: 2px;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted); font-size: 12px;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer; transition: 0.15s;
+  }
+  .lang-btn:hover { color: var(--text); }
+  .lang-btn.active { background: rgba(255,255,255,0.14); color: #fff; font-weight: 600; }
+  .btn-quit {
+    border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5; padding: 6px 12px; border-radius: 10px; font-size: 12px; cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-quit:hover { background: rgba(239, 68, 68, 0.25); color: #fff; }
+
+  .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+    padding: 18px; backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.32);
+  }
+  .card-title {
+    font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.8px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 110px; gap: 10px; margin-bottom: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 12px; color: var(--muted); }
+  input[type="text"], input[type="number"], select {
+    width: 100%; background: rgba(10, 12, 18, 0.85); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 9px 12px;
+    font-size: 13.5px; outline: none; transition: 0.15s;
+  }
+  input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,185,84,0.18); }
+
+  .checks { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 16px; }
+  .chk { display: flex; align-items: center; gap: 9px; font-size: 13px; color: #dbe1ee; cursor: pointer; }
+  .chk input { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+
+  .btn-primary {
+    width: 100%; border: none; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: 0.18s; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(135deg, var(--green), #16a34a); color: #05130a;
+    box-shadow: 0 8px 24px rgba(29, 185, 84, 0.3);
+  }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-primary.running {
+    background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff;
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .btn-sec {
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+    color: #dde3f0; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; cursor: pointer; transition: 0.15s;
+  }
+  .btn-sec:hover { background: rgba(255,255,255,0.11); }
+
+  .now-box { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .cover {
+    width: 84px; height: 84px; border-radius: 14px; object-fit: cover;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;
+  }
+  .track-info { min-width: 0; flex: 1; }
+  .track-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-artist { font-size: 13px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-meta { font-size: 11.5px; color: var(--cyan); margin-top: 6px; opacity: 0.9; }
+
+  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .ctrl-btn {
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06);
+    color: #fff; padding: 9px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .ctrl-btn:hover { background: rgba(29, 185, 84, 0.22); border-color: rgba(29, 185, 84, 0.5); }
+
+  .gain-box {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
+  }
+  .gain-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 7px; }
+  .gain-val { color: var(--green); font-weight: 700; font-family: Consolas, monospace; }
+  .gain-slider { width: 100%; accent-color: var(--green); cursor: pointer; }
+  .dev-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
+  .btn-mini {
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
+    color: #dde3f0; padding: 8px 10px; border-radius: 10px; font-size: 12px; cursor: pointer; white-space: nowrap;
+  }
+  .btn-mini:hover { background: rgba(255,255,255,0.14); }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pill {
+    font-size: 12px; padding: 5px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+    color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #52596d; }
+  .pill.ok { color: #dcfce7; border-color: rgba(29,185,84,0.45); background: rgba(29,185,84,0.14); }
+  .pill.ok .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .pill.warn { color: #fef3c7; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.14); }
+  .pill.warn .dot { background: var(--warn); }
+
+  .hint-box {
+    margin-top: 14px; font-size: 12px; line-height: 1.55; color: var(--muted);
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 10px 12px;
+  }
+
+  .log-box {
+    background: #08090d; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+    padding: 10px 12px; height: 175px; overflow-y: auto;
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 11.5px; line-height: 1.5;
+    color: #c5cde0; user-select: text; white-space: pre-wrap; word-break: break-all;
+  }
+  .toast {
+    position: fixed; bottom: 18px; right: 20px; background: #181c28; color: #fff;
+    border: 1px solid rgba(29,185,84,0.5); padding: 10px 16px; border-radius: 12px;
+    font-size: 13px; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    opacity: 0; pointer-events: none; transition: 0.2s; transform: translateY(8px);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">VI</div>
+      <div>
+        <h1>GTA VI Spotify Radio</h1>
+        <div class="sub" data-i18n="subtitle">PS5 原生 Custom 电台桥接工具 · 内置 vi-spotify.elf</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <div class="lang-bar">
+        <button class="lang-btn" data-lang="zh-CN">简体</button>
+        <button class="lang-btn" data-lang="zh-TW">繁體</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="ja">日本語</button>
+      </div>
+      <button class="btn-quit" id="btnQuit" data-i18n="quit">退出程序</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Left: Settings & One-Click Launch -->
+    <section class="card">
+      <div class="card-title">
+        <span data-i18n="connSettings">连接与启动配置</span>
+        <span id="elfBadge" style="color:var(--green);font-size:11px;">v1.2.1 · ELF Built-in</span>
+      </div>
+
+      <div class="form-row">
+        <div class="field" style="margin:0">
+          <label for="ps5Ip" data-i18n="ps5Ip">PS5 局域网 IP</label>
+          <input type="text" id="ps5Ip" placeholder="192.168.1.100">
+        </div>
+        <div class="field" style="margin:0">
+          <label for="vspPort" data-i18n="port">端口</label>
+          <input type="number" id="vspPort" value="9125">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="mode" data-i18n="audioSource">音频源模式</label>
+        <select id="mode">
+          <option value="windows" data-i18n="modeWindows">官方 Spotify / Windows 音频 (WASAPI + SMTC 推荐)</option>
+          <option value="test" data-i18n="modeTest">内置合成器测试旋律 (快速验证发声与轮盘)</option>
+          <option value="spotify" data-i18n="modeSpotify">Spotify Connect (go-librespot 仅老号)</option>
+        </select>
+      </div>
+
+      <div class="field" id="audioDevRow">
+        <label for="audioDevice" data-i18n="audioDevice">捕获音频设备（想让电脑静音：把 Spotify 指定到闲置/虚拟设备再在此选择）</label>
+        <div class="dev-row">
+          <select id="audioDevice">
+            <option value="" data-i18n="defaultDevice">系统默认播放设备</option>
+          </select>
+          <button type="button" class="btn-mini" id="btnOpenMixer" data-i18n="openMixer">音量合成器</button>
+        </div>
+      </div>
+
+      <div class="field" id="appFilterRow">
+        <label for="appFilter" data-i18n="appFilter">优先捕获媒体程序（留空自动识别 Spotify）</label>
+        <input type="text" id="appFilter" placeholder="spotify">
+      </div>
+
+      <div class="checks">
+        <label class="chk">
+          <input type="checkbox" id="autoPush" checked>
+          <span data-i18n="autoPush">按需自动推送内置 vi-spotify.elf（PS5 已运行时自动跳过）</span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="autoPause" checked>
+          <span data-i18n="autoPause">下车 / 换台超过 1.5 秒自动暂停，回 Custom 台自动恢复</span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="romajiJp" checked>
+          <span data-i18n="romajiJp">日语歌名自动转罗马音 + 简中字库适配（解决中文版游戏缺字不显示）</span>
+        </label>
+      </div>
+
+      <button class="btn-primary" id="btnToggle">
+        <span id="btnToggleText" data-i18n="startBtn">▶ 一键启动电台推流</span>
+      </button>
+
+      <div class="btn-row">
+        <button class="btn-sec" id="btnPushOnly" data-i18n="pushOnly">仅推送 vi-spotify.elf</button>
+        <button class="btn-sec" id="btnShutdownPs5" data-i18n="stopPs5">停止 PS5 端常驻插件</button>
+      </div>
+    </section>
+
+    <!-- Right: Live Status & Now Playing -->
+    <section class="card">
+      <div class="card-title">
+        <span data-i18n="liveStatus">实时播放与主机状态</span>
+        <span id="bufText" style="color:var(--cyan);font-size:11.5px;">--</span>
+      </div>
+
+      <div class="now-box">
+        <img id="coverImg" class="cover" src="/api/cover.png" alt="cover">
+        <div class="track-info">
+          <div class="track-title" id="trackTitle" data-i18n="waitingTrack">等待播放音乐...</div>
+          <div class="track-artist" id="trackArtist">--</div>
+          <div class="track-meta" id="trackMeta">Spotify · 48 kHz S16LE Stereo</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn" onclick="sendMedia('prev')">⏮ <span data-i18n="prev">上一首</span></button>
+        <button class="ctrl-btn" onclick="togglePlayPause()" id="btnPlayPause">⏯ <span data-i18n="playPause">播放/暂停</span></button>
+        <button class="ctrl-btn" onclick="sendMedia('next')"><span data-i18n="next">下一首</span> ⏭</button>
+      </div>
+
+      <div class="gain-box">
+        <div class="gain-hdr">
+          <span data-i18n="gainLabel">🔊 游戏内电台音量增益（实时调节，支持最高 300%）</span>
+          <span class="gain-val" id="gainVal">160%</span>
+        </div>
+        <input type="range" class="gain-slider" id="gainSlider" min="20" max="300" step="5" value="160">
+      </div>
+
+      <div class="pills">
+        <span class="pill" id="pLink"><span class="dot"></span><span data-i18n="stLink">PS5 连接</span></span>
+        <span class="pill" id="pGta"><span class="dot"></span><span>GTA VI</span></span>
+        <span class="pill" id="pRi"><span class="dot"></span><span data-i18n="stRing">音频环就绪</span></span>
+        <span class="pill" id="pVeh"><span class="dot"></span><span data-i18n="stVeh">车内</span></span>
+        <span class="pill" id="pListen"><span class="dot"></span><span data-i18n="stListen">正在收听 Custom</span></span>
+        <span class="pill" id="pVol"><span class="dot"></span><span id="volVal">100%</span></span>
+      </div>
+
+      <div class="hint-box" data-i18n="usageHint">
+        提示：打开 Windows 官方 Spotify 客户端（或浏览器 open.spotify.com）放歌，手机 Spotify App 仍可通过官方 Spotify Connect 遥控本机。游戏内选 Custom 台，按 R2/L2 或 L3+左右即可切歌。
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom: Live Logs -->
+  <section class="card">
+    <div class="card-title">
+      <span data-i18n="liveLog">实时运行日志</span>
+      <button class="btn-sec" style="padding:3px 10px;font-size:11.5px;" id="btnClearLog" data-i18n="clearLog">清空日志</button>
+    </div>
+    <div class="log-box" id="logBox"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const I18N = {
+  "zh-CN": {
+    subtitle: "PS5 原生 Custom 电台桥接工具 · 内置 vi-spotify.elf",
+    quit: "退出程序",
+    connSettings: "连接与启动配置",
+    ps5Ip: "PS5 局域网 IP",
+    port: "端口",
+    audioSource: "音频源模式",
+    modeWindows: "官方 Spotify / Windows 音频 (WASAPI + SMTC 推荐)",
+    modeTest: "内置合成器测试旋律 (快速验证发声与轮盘)",
+    modeSpotify: "Spotify Connect (go-librespot 仅老号)",
+    appFilter: "优先捕获媒体程序（留空自动识别 Spotify）",
+    audioDevice: "捕获音频设备（电脑静音方案：将 Spotify 输出切到闲置/虚拟设备并在此选中）",
+    defaultDevice: "系统默认播放设备",
+    openMixer: "音量合成器",
+    gainLabel: "🔊 游戏内电台音量增益（实时生效，最高 300%）",
+    autoPush: "按需自动推送内置 vi-spotify.elf（PS5 已运行时自动跳过）",
+    autoPause: "下车 / 换台超过 1.5 秒自动暂停，回 Custom 台自动恢复",
+    romajiJp: "日语歌名自动转罗马音 + 简中字库适配（解决中文版游戏缺字不显示）",
+    startBtn: "▶ 一键启动电台推流",
+    stopBtn: "■ 停止推流",
+    pushOnly: "仅推送 vi-spotify.elf",
+    stopPs5: "停止 PS5 端常驻插件",
+    liveStatus: "实时播放与主机状态",
+    waitingTrack: "等待播放音乐...",
+    prev: "上一首",
+    playPause: "播放/暂停",
+    next: "下一首",
+    stLink: "PS5 连接",
+    stRing: "音频环就绪",
+    stVeh: "车内",
+    stListen: "正在收听 Custom",
+    usageHint: "提示：打开 Windows 官方 Spotify 客户端（或浏览器 open.spotify.com）放歌，手机 Spotify App 仍可通过官方 Spotify Connect 遥控本机。游戏内选 Custom 台，按 R2/L2 或 L3+左右即可切歌。",
+    liveLog: "实时运行日志",
+    clearLog: "清空日志",
+    toastStarted: "电台推流已启动",
+    toastStopped: "已停止推流",
+    toastPushed: "vi-spotify.elf 推送成功",
+    toastShutdown: "已通知 PS5 停止插件",
+    toastQuitting: "正在退出..."
+  },
+  "zh-TW": {
+    subtitle: "PS5 原生 Custom 電台橋接工具 · 內建 vi-spotify.elf",
+    quit: "結束程式",
+    connSettings: "連線與啟動設定",
+    ps5Ip: "PS5 區域網路 IP",
+    port: "連接埠",
+    audioSource: "音訊來源模式",
+    modeWindows: "官方 Spotify / Windows 音訊 (WASAPI + SMTC 推薦)",
+    modeTest: "內建合成器測試旋律 (快速驗證發聲與輪盤)",
+    modeSpotify: "Spotify Connect (go-librespot 僅舊帳號)",
+    appFilter: "優先擷取媒體程式（留空自動辨識 Spotify）",
+    audioDevice: "擷取音訊裝置（電腦靜音方案：將 Spotify 輸出改至閒置/虛擬裝置並在此選擇）",
+    defaultDevice: "系統預設播放裝置",
+    openMixer: "音量混音程式",
+    gainLabel: "🔊 遊戲內電台音量增益（即時生效，最高 300%）",
+    autoPush: "按需自動推送內建 vi-spotify.elf（PS5 已執行時自動跳過）",
+    autoPause: "下車 / 換台超過 1.5 秒自動暫停，切回 Custom 自動恢復",
+    romajiJp: "日語歌名自動轉羅馬音 + 字庫適配（解決中文版遊戲缺字不顯示）",
+    startBtn: "▶ 一鍵啟動電台串流",
+    stopBtn: "■ 停止串流",
+    pushOnly: "僅推送 vi-spotify.elf",
+    stopPs5: "停止 PS5 端常駐外掛",
+    liveStatus: "即時播放與主機狀態",
+    waitingTrack: "等待播放音樂...",
+    prev: "上一首",
+    playPause: "播放/暫停",
+    next: "下一首",
+    stLink: "PS5 連線",
+    stRing: "音訊環就緒",
+    stVeh: "車內",
+    stListen: "正在收聽 Custom",
+    usageHint: "提示：開啟 Windows 官方 Spotify 桌面端（或瀏覽器 open.spotify.com）播歌，手機 Spotify App 仍可透過官方 Spotify Connect 遙控本機。遊戲內選擇 Custom 台，按 R2/L2 或 L3+左右即可切歌。",
+    liveLog: "即時執行日誌",
+    clearLog: "清除日誌",
+    toastStarted: "電台串流已啟動",
+    toastStopped: "已停止串流",
+    toastPushed: "vi-spotify.elf 推送成功",
+    toastShutdown: "已通知 PS5 停止外掛",
+    toastQuitting: "正在結束..."
+  },
+  "en": {
+    subtitle: "PS5 Native Custom Radio Bridge · Built-in vi-spotify.elf",
+    quit: "Quit App",
+    connSettings: "Connection & Launch",
+    ps5Ip: "PS5 LAN IP Address",
+    port: "Port",
+    audioSource: "Audio Source Mode",
+    modeWindows: "Official Spotify / Windows Audio (WASAPI + SMTC, Recommended)",
+    modeTest: "Built-in Synth Test Melody (Quick Audio & Wheel Check)",
+    modeSpotify: "Spotify Connect (go-librespot, legacy accounts)",
+    appFilter: "Preferred Media App Filter (empty = auto Spotify)",
+    audioDevice: "Capture Audio Device (Silent PC: route Spotify to unused/virtual device)",
+    defaultDevice: "System Default Output Device",
+    openMixer: "Volume Mixer",
+    gainLabel: "🔊 In-Game Radio Volume Boost (live, up to 300%)",
+    autoPush: "Smart auto-push vi-spotify.elf (skip if already running on PS5)",
+    autoPause: "Auto-pause when leaving vehicle/Custom (>1.5s) & auto-resume",
+    romajiJp: "Convert Japanese kana to Romaji for non-JP GTA VI wheel fonts",
+    startBtn: "▶ Start Radio Stream",
+    stopBtn: "■ Stop Stream",
+    pushOnly: "Push ELF Only",
+    stopPs5: "Stop PS5 Payload",
+    liveStatus: "Now Playing & PS5 Telemetry",
+    waitingTrack: "Waiting for music...",
+    prev: "Prev",
+    playPause: "Play/Pause",
+    next: "Next",
+    stLink: "PS5 Link",
+    stRing: "Audio Ring",
+    stVeh: "In Vehicle",
+    stListen: "Listening Custom",
+    usageHint: "Tip: Play music in official Spotify Desktop (or open.spotify.com). You can still control playback from your phone via official Spotify Connect. In GTA VI, tune to Custom and press R2/L2 or L3+Left/Right to skip.",
+    liveLog: "Live Console Logs",
+    clearLog: "Clear",
+    toastStarted: "Radio stream started",
+    toastStopped: "Radio stream stopped",
+    toastPushed: "vi-spotify.elf pushed successfully",
+    toastShutdown: "Sent shutdown to PS5 payload",
+    toastQuitting: "Exiting..."
+  },
+  "ja": {
+    subtitle: "PS5 ネイティブ Custom ラジオブリッジ · vi-spotify.elf 内蔵",
+    quit: "終了",
+    connSettings: "接続・起動設定",
+    ps5Ip: "PS5 ローカル IP",
+    port: "ポート",
+    audioSource: "オーディオソース",
+    modeWindows: "公式 Spotify / Windows 音声 (WASAPI + SMTC 推奨)",
+    modeTest: "内蔵シンセテスト曲 (音声・ホイール動作確認)",
+    modeSpotify: "Spotify Connect (go-librespot 旧アカウント向け)",
+    appFilter: "優先メディアアプリ（空欄で Spotify 自動検出）",
+    audioDevice: "キャプチャ音声デバイス（PC無音化：Spotifyを未使用/仮想デバイスへ出力）",
+    defaultDevice: "システム既定の再生デバイス",
+    openMixer: "音量ミキサー",
+    gainLabel: "🔊 ゲーム内ラジオ音量ブースト（リアルタイム・最大 300%）",
+    autoPush: "未起動時のみ内蔵 vi-spotify.elf を自動送信（起動済みならスキップ）",
+    autoPause: "降車・選局切替 1.5 秒後に自動一時停止、復帰で自動再生",
+    romajiJp: "日本語かなをローマ字変換（中国語版など日本語フォント非搭載向け）",
+    startBtn: "▶ ワンクリック起動",
+    stopBtn: "■ 配信を停止",
+    pushOnly: "ELF のみ送信",
+    stopPs5: "PS5 常駐プラグイン停止",
+    liveStatus: "再生中 & PS5 ステータス",
+    waitingTrack: "音楽の再生を待機中...",
+    prev: "前へ",
+    playPause: "再生/一時停止",
+    next: "次へ",
+    stLink: "PS5 接続",
+    stRing: "音声リング",
+    stVeh: "乗車中",
+    stListen: "Custom 再生中",
+    usageHint: "ヒント：Windows 公式 Spotify アプリ（またはブラウザ版 open.spotify.com）で再生すると、スマホの Spotify Connect からも操作できます。GTA VI で Custom を選び R2/L2 または L3+左右 で曲送りできます。",
+    liveLog: "リアルタイムログ",
+    clearLog: "クリア",
+    toastStarted: "ラジオ配信を開始しました",
+    toastStopped: "配信を停止しました",
+    toastPushed: "vi-spotify.elf を送信しました",
+    toastShutdown: "PS5 プラグインへ停止指示を送信しました",
+    toastQuitting: "終了しています..."
+  }
+};
+
+let currentLang = "zh-CN";
+let isRunning = false;
+let isPlayingState = false;
+let lastCoverVer = -1;
+let lastLogCount = 0;
+
+function t(k) { return (I18N[currentLang] && I18N[currentLang][k]) || I18N["en"][k] || k; }
+
+function applyLang(lang, save) {
+  if (!I18N[lang]) lang = "en";
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (k === "startBtn" && isRunning) el.textContent = t("stopBtn");
+    else el.textContent = t(k);
+  });
+  document.querySelectorAll(".lang-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+  });
+  if (save) saveConfigOnly();
+}
+
+function showToast(msg, isErr) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.borderColor = isErr ? "rgba(239,68,68,0.75)" : "rgba(29,185,84,0.6)";
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function readFormConfig() {
+  return {
+    lang: currentLang,
+    ps5_ip: document.getElementById("ps5Ip").value.trim(),
+    vsp_port: parseInt(document.getElementById("vspPort").value, 10) || 9125,
+    mode: document.getElementById("mode").value,
+    app_filter: document.getElementById("appFilter").value.trim(),
+    audio_device_id: document.getElementById("audioDevice").value,
+    gain_pct: parseInt(document.getElementById("gainSlider").value, 10) || 160,
+    auto_push: document.getElementById("autoPush").checked,
+    auto_pause: document.getElementById("autoPause").checked,
+    romaji_jp: document.getElementById("romajiJp").checked
+  };
+}
+
+async function loadAudioDevices(selectedId) {
+  try {
+    const res = await fetch("/api/audio-devices");
+    const data = await res.json();
+    const sel = document.getElementById("audioDevice");
+    sel.innerHTML = "";
+    const defOpt = document.createElement("option");
+    defOpt.value = "";
+    defOpt.setAttribute("data-i18n", "defaultDevice");
+    defOpt.textContent = t("defaultDevice");
+    sel.appendChild(defOpt);
+    if (Array.isArray(data.devices)) {
+      data.devices.forEach(d => {
+        const o = document.createElement("option");
+        o.value = d.id;
+        o.textContent = d.is_default ? `${d.name} ★` : d.name;
+        sel.appendChild(o);
+      });
+    }
+    if (selectedId) sel.value = selectedId;
+  } catch (e) {}
+}
+
+async function saveConfigOnly() {
+  await fetch("/api/config", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(readFormConfig()) });
+}
+
+async function postAction(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: body ? JSON.stringify(body) : "{}"
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+function setPill(id, ok, warn) {
+  const el = document.getElementById(id);
+  el.classList.toggle("ok", !!ok);
+  el.classList.toggle("warn", !ok && !!warn);
+}
+
+async function pollState() {
+  try {
+    const res = await fetch("/api/state");
+    const s = await res.json();
+
+    isRunning = !!s.running;
+    const btn = document.getElementById("btnToggle");
+    btn.classList.toggle("running", isRunning);
+    document.getElementById("btnToggleText").textContent = isRunning ? t("stopBtn") : t("startBtn");
+
+    setPill("pLink", s.ps5_connected, isRunning);
+    setPill("pGta", s.gta_found);
+    setPill("pRi", s.ri_ready);
+    setPill("pVeh", s.in_vehicle);
+    setPill("pListen", s.listening);
+    setPill("pVol", s.ps5_connected);
+    document.getElementById("volVal").textContent = (s.volume ?? 100) + "%";
+
+    const bufMs = Math.round(((s.queued_frames || 0) + (s.staging_frames || 0)) / 48.0);
+    document.getElementById("bufText").textContent = s.ps5_connected
+      ? `Buffer ${bufMs} ms · Underruns ${s.underruns || 0}`
+      : "--";
+
+    if (s.track_title) {
+      document.getElementById("trackTitle").textContent = s.track_title;
+      document.getElementById("trackArtist").textContent = s.track_artist || "--";
+      document.getElementById("trackMeta").textContent = `${s.track_app || "Spotify"} · ${s.track_status || "Playing"} · 48 kHz`;
+      isPlayingState = (s.track_status || "").toLowerCase() === "playing";
+    } else {
+      document.getElementById("trackTitle").textContent = t("waitingTrack");
+      document.getElementById("trackArtist").textContent = "--";
+    }
+
+    if (s.cover_version !== lastCoverVer) {
+      lastCoverVer = s.cover_version;
+      document.getElementById("coverImg").src = "/api/cover.png?v=" + lastCoverVer;
+    }
+
+    if (Array.isArray(s.logs)) {
+      const box = document.getElementById("logBox");
+      const text = s.logs.join("\n");
+      if (s.log_seq !== lastLogCount) {
+        const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 32;
+        box.textContent = text;
+        lastLogCount = s.log_seq;
+        if (atBottom) box.scrollTop = box.scrollHeight;
+      }
+    }
+  } catch (e) {}
+}
+
+async function sendMedia(cmd) {
+  try { await postAction("/api/media", { cmd }); }
+  catch (e) { showToast(e.message, true); }
+}
+
+function togglePlayPause() {
+  sendMedia(isPlayingState ? "pause" : "resume");
+}
+
+document.querySelectorAll(".lang-btn").forEach(b => {
+  b.addEventListener("click", () => applyLang(b.dataset.lang, true));
+});
+
+document.getElementById("mode").addEventListener("change", () => {
+  const isWin = document.getElementById("mode").value === "windows";
+  document.getElementById("appFilterRow").style.display = isWin ? "flex" : "none";
+  document.getElementById("audioDevRow").style.display = isWin ? "flex" : "none";
+});
+
+document.getElementById("btnOpenMixer").addEventListener("click", async () => {
+  try { await postAction("/api/open-mixer"); } catch (e) {}
+});
+
+let gainTimer = null;
+const gainSlider = document.getElementById("gainSlider");
+const gainValEl = document.getElementById("gainVal");
+function pushGainLive(val) {
+  gainValEl.textContent = val + "%";
+  clearTimeout(gainTimer);
+  gainTimer = setTimeout(() => {
+    fetch("/api/gain", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ gain_pct: parseInt(val, 10) || 160 })
+    }).catch(() => {});
+  }, 60);
+}
+gainSlider.addEventListener("input", () => pushGainLive(gainSlider.value));
+gainSlider.addEventListener("change", () => pushGainLive(gainSlider.value));
+
+document.getElementById("btnToggle").addEventListener("click", async () => {
+  try {
+    if (isRunning) {
+      await postAction("/api/stop");
+      showToast(t("toastStopped"));
+    } else {
+      await postAction("/api/start", readFormConfig());
+      showToast(t("toastStarted"));
+    }
+    pollState();
+  } catch (e) {
+    showToast(e.message, true);
+  }
+});
+
+document.getElementById("btnPushOnly").addEventListener("click", async () => {
+  try {
+    await postAction("/api/push", readFormConfig());
+    showToast(t("toastPushed"));
+  } catch (e) {
+    showToast(e.message, true);
+  }
+});
+
+document.getElementById("btnShutdownPs5").addEventListener("click", async () => {
+  try {
+    await postAction("/api/shutdown-ps5", readFormConfig());
+    showToast(t("toastShutdown"));
+  } catch (e) {
+    showToast(e.message, true);
+  }
+});
+
+document.getElementById("btnClearLog").addEventListener("click", async () => {
+  await postAction("/api/clear-logs");
+  pollState();
+});
+
+document.getElementById("btnQuit").addEventListener("click", async () => {
+  showToast(t("toastQuitting"));
+  try { await postAction("/api/quit"); } catch (e) {}
+  setTimeout(() => window.close(), 300);
+});
+
+async function init() {
+  try {
+    const res = await fetch("/api/config");
+    const cfg = await res.json();
+    document.getElementById("ps5Ip").value = cfg.ps5_ip || "";
+    document.getElementById("vspPort").value = cfg.vsp_port || 9125;
+    document.getElementById("mode").value = cfg.mode || "windows";
+    document.getElementById("appFilter").value = cfg.app_filter || "";
+    const g = cfg.gain_pct || 160;
+    document.getElementById("gainSlider").value = g;
+    document.getElementById("gainVal").textContent = g + "%";
+    document.getElementById("autoPush").checked = cfg.auto_push !== false;
+    document.getElementById("autoPause").checked = cfg.auto_pause !== false;
+    document.getElementById("romajiJp").checked = cfg.romaji_jp !== false;
+    const isWin = document.getElementById("mode").value === "windows";
+    document.getElementById("appFilterRow").style.display = isWin ? "flex" : "none";
+    document.getElementById("audioDevRow").style.display = isWin ? "flex" : "none";
+
+    let lang = cfg.lang;
+    if (!lang) {
+      const nl = (navigator.language || "zh-CN").toLowerCase();
+      if (nl.startsWith("zh-tw") || nl.startsWith("zh-hk") || nl.startsWith("zh-hant")) lang = "zh-TW";
+      else if (nl.startsWith("zh")) lang = "zh-CN";
+      else if (nl.startsWith("ja")) lang = "ja";
+      else lang = "en";
+    }
+    applyLang(lang, false);
+    await loadAudioDevices(cfg.audio_device_id || "");
+  } catch (e) {
+    applyLang("zh-CN", false);
+  }
+  pollState();
+  setInterval(pollState, 600);
+}
+init();
+</script>
+</body>
+</html>
