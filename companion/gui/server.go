@@ -32,7 +32,7 @@ var indexHTML []byte
 
 const (
 	DefaultListenAddr = "127.0.0.1:18666"
-	AppVersion        = "1.2.1"
+	AppVersion        = "1.2.2"
 )
 
 type Config struct {
@@ -642,7 +642,7 @@ func quickProbeVSPPort(host string, preferred int) (int, uint32, bool) {
 }
 
 func testVSPHandshake(host string, port int) bool {
-	_, ok := testVSPHandshakeTimeout(host, port, 900*time.Millisecond)
+	_, ok := testVSPHandshakeTimeout(host, port, 400*time.Millisecond)
 	return ok
 }
 

@@ -40,6 +40,7 @@
 #include <ps5/klog.h>
 
 #include "vsp_proto.h"
+#include "spotify_icon_png.h"
 
 #define RADIO_DIR       "/data/vi-patch/radio"
 #define COVERS_DIR      RADIO_DIR "/covers"
@@ -413,51 +414,16 @@ static int adopt_non_english_label(void) {
 }
 
 static int apply_live_cover(void) {
-    uint64_t cur_ent = 0;
-    if (!grd(g_gbase + IP_CUR, &cur_ent, 8)) return 0;
-    if (cur_ent < g_gbase + IP_ENT_MIN || cur_ent >= g_gbase + IP_ENT_MAX) return 0;
-
-    uint64_t ent[3] = {0, 0, 0}; /* grc, img, uitex */
-    if (!grd(cur_ent, ent, sizeof ent)) return 0;
-    uint64_t grc = ent[0];
-    if (grc < 0x100000000ull || (grc & 7ull)) return 0;
-
-    uint16_t wh[2] = {0, 0};
-    uint16_t rc = 0;
-    uint64_t mem = 0;
-    if (!grd(grc + 0x38u, wh, 4) || wh[0] != 0x80u || wh[1] != 0x80u) return 0;
-    if (!grd(grc + 0x46u, &rc, 2) || rc < 2u) return 0;
-    if (!grd(grc + 0x18u, &mem, 8) || mem < 0x100000000ull || (mem & 0xFFull)) return 0;
-
-    g_icon_ready = 1;
-    if (!g_has_cover) return 1;
-    if (!g_cover_dirty && mem == g_last_icon_mem) return 1;
-
-    int bgra = (access(RADIO_DIR "/icon-bgra.txt", F_OK) == 0);
-    static uint8_t upload[COVER_BYTES];
-    memcpy(upload, g_cover_rgba, COVER_BYTES);
-    if (bgra) {
-        for (size_t i = 0; i < COVER_BYTES; i += 4) {
-            uint8_t t = upload[i];
-            upload[i] = upload[i + 2];
-            upload[i + 2] = t;
-        }
-    }
-
-    int ok = gwr(mem, upload, COVER_BYTES);
-    if (ok) {
-        g_cover_dirty = 0;
-        g_last_icon_mem = mem;
-        L("cover: live texture updated at 0x%llx%s", (unsigned long long)mem, bgra ? " (BGRA)" : "");
-    } else {
-        static double last_err_t = 0;
-        double t = now_s();
-        if (t - last_err_t >= 10.0) {
-            last_err_t = t;
-            L("cover: texture write failed at 0x%llx", (unsigned long long)mem);
-        }
-    }
-    return 1;
+    /*
+     * Safe mode: DO NOT write directly to GPU VRAM (grcTexture+0x18) via direct-map phys_rw,
+     * which can crash GTA VI's render thread or hang the payload on PS5 unified GPU memory.
+     * Instead, vi-spotify writes /data/vi-patch/radio/cover.png and covers/0.rgba so VI-Patch
+     * uploads the Spotify wheel icon cleanly through GTA VI's own render thread.
+     */
+    (void)g_cover_dirty;
+    (void)g_last_icon_mem;
+    g_icon_ready = 0;
+    return 0;
 }
 
 static void save_and_apply_cover(const uint8_t *rgba, size_t len) {
@@ -555,6 +521,28 @@ static void ensure_placeholder_and_files(void) {
             fwrite(zeros, 1, sizeof zeros, f);
             fclose(f);
             L("created silent placeholder %s for VI-Patch", PLACEHOLDER_WAV);
+        }
+    }
+
+    /* Ensure persistent Spotify green emblem cover.png + station.txt so even if VI-Patch / vi-radio
+     * runs before vi-spotify after a reboot, the wheel icon permanently stays Spotify green! */
+    if (access(RADIO_DIR "/cover.png", F_OK) != 0) {
+        FILE *pf = fopen(RADIO_DIR "/cover.png.tmp", "wb");
+        if (pf) {
+            if (fwrite(SPOTIFY_ICON_PNG, 1, sizeof SPOTIFY_ICON_PNG, pf) == sizeof SPOTIFY_ICON_PNG) {
+                fclose(pf);
+                rename(RADIO_DIR "/cover.png.tmp", RADIO_DIR "/cover.png");
+                L("installed persistent Spotify icon at %s/cover.png", RADIO_DIR);
+            } else {
+                fclose(pf);
+            }
+        }
+    }
+    if (access(RADIO_DIR "/station.txt", F_OK) != 0) {
+        FILE *sf = fopen(RADIO_DIR "/station.txt", "w");
+        if (sf) {
+            fputs("Spotify\n", sf);
+            fclose(sf);
         }
     }
 
@@ -1163,7 +1151,7 @@ int main(void) {
     mkdir("/data/vi-patch", 0777);
     mkdir(RADIO_DIR, 0777);
     g_log = fopen(LOG_PATH, "w");
-    L("vi-spotify v1.2.1 starting (pid=%d, LAN TCP :%d)", (int)getpid(), LAN_PORT);
+    L("vi-spotify v1.2.2 starting (pid=%d, LAN TCP :%d)", (int)getpid(), LAN_PORT);
 
     int lock_fd = acquire_lock_port();
     if (lock_fd < 0) {

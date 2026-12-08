@@ -112,14 +112,11 @@ func (b *Bridge) handleMediaUpdate(info MediaInfo, thumbBytes []byte) {
 			if err != nil {
 				return
 			}
-			_ = b.client.SendCover(cover.CircleMaskRGBA(rgba))
+			// Show live album cover in PC GUI; PS5 wheel uses the crash-free persistent Spotify emblem
 			if b.cfg.OnTrackChange != nil {
 				b.cfg.OnTrackChange(st, ti, ar, ap, status, rgba)
 			}
 		}(thumbBytes, station, info.Title, info.Artist, info.App, info.Status)
-	} else if changed {
-		// Fall back to Spotify green emblem when a track has no thumbnail
-		_ = b.client.SendCover(cover.DefaultSpotifyIcon())
 	}
 }
 

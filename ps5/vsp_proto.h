@@ -3,7 +3,7 @@
 
 #define VSP_MAGIC       0x31505356u /* "VSP1" little-endian */
 #define VSP_PROTO_VER   1u
-#define VSP_APP_VER     0x00010201u /* v1.2.1 */
+#define VSP_APP_VER     0x00010202u /* v1.2.2: crash-free native Spotify wheel icon */
 #define VSP_DEFAULT_PORT 9125
 #define VSP_MAX_PAYLOAD  131072u
 
