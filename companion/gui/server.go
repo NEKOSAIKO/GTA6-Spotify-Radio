@@ -32,7 +32,7 @@ var indexHTML []byte
 
 const (
 	DefaultListenAddr = "127.0.0.1:18666"
-	AppVersion        = "1.2.2"
+	AppVersion        = "1.2.3"
 )
 
 type Config struct {
@@ -227,7 +227,7 @@ func (a *App) setCoverRGBA(rgba []byte) {
 	if len(rgba) != cover.TotalBytes {
 		return
 	}
-	img := &image.RGBA{
+	img := &image.NRGBA{
 		Pix:    rgba,
 		Stride: cover.Size * 4,
 		Rect:   image.Rect(0, 0, cover.Size, cover.Size),
@@ -260,6 +260,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("/api/config", a.handleConfig)
 	mux.HandleFunc("/api/state", a.handleState)
 	mux.HandleFunc("/api/cover.png", a.handleCover)
+	mux.HandleFunc("/api/icon.png", a.handleIcon)
 	mux.HandleFunc("/api/audio-devices", a.handleAudioDevices)
 	mux.HandleFunc("/api/open-mixer", a.handleOpenMixer)
 	mux.HandleFunc("/api/gain", a.handleGain)
@@ -373,6 +374,12 @@ func (a *App) handleCover(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "image/png")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(data)
+}
+
+func (a *App) handleIcon(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "image/png")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	_, _ = w.Write(assets.SpotifyIconPNG)
 }
 
 func (a *App) handleAudioDevices(w http.ResponseWriter, r *http.Request) {

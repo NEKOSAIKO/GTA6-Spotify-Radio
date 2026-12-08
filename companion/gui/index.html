@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="/api/icon.png">
 <title>GTA VI Spotify Radio</title>
 <style>
   :root {
@@ -38,10 +39,8 @@
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .logo {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: linear-gradient(135deg, #1db954 0%, #0ea5e9 65%, #ff3e8d 100%);
-    display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #091015;
-    box-shadow: 0 6px 20px rgba(29, 185, 84, 0.35);
+    width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+    filter: drop-shadow(0 4px 12px rgba(29, 185, 84, 0.45));
   }
   .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
   .brand .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -176,7 +175,7 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <div class="logo">VI</div>
+      <img class="logo" src="/api/icon.png" alt="GTA VI Spotify Radio">
       <div>
         <h1>GTA VI Spotify Radio</h1>
         <div class="sub" data-i18n="subtitle">PS5 原生 Custom 电台桥接工具 · 内置 vi-spotify.elf</div>
@@ -198,7 +197,7 @@
     <section class="card">
       <div class="card-title">
         <span data-i18n="connSettings">连接与启动配置</span>
-        <span id="elfBadge" style="color:var(--green);font-size:11px;">v1.2.2 · ELF Built-in</span>
+        <span id="elfBadge" style="color:var(--green);font-size:11px;">v1.2.3 · ELF Built-in</span>
       </div>
 
       <div class="form-row">

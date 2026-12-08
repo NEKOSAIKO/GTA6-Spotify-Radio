@@ -23,6 +23,15 @@ New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ElfEmbed) | Out-Null
 Copy-Item -Force $ElfSrc $ElfEmbed
 
+$Windres = Join-Path $Root ".tools\llvm-mingw-20261202-ucrt-x86_64\bin\llvm-windres.exe"
+$RcFile = Join-Path $PSScriptRoot "app.rc"
+$SysoFile = Join-Path $PSScriptRoot "resource_windows_amd64.syso"
+if ((Test-Path $Windres) -and (Test-Path $RcFile)) {
+    Write-Host "Embedding Windows app icon into $SysoFile ..."
+    & $Windres -i $RcFile -o $SysoFile -O coff --target=pe-x86-64
+    if ($LASTEXITCODE -ne 0) { throw "llvm-windres failed" }
+}
+
 $GuiExe = Join-Path $Dist "GTA6-Spotify-Radio.exe"
 $CliExe = Join-Path $Dist "gta6-spotify-companion.exe"
 

@@ -524,17 +524,20 @@ static void ensure_placeholder_and_files(void) {
         }
     }
 
-    /* Ensure persistent Spotify green emblem cover.png + station.txt so even if VI-Patch / vi-radio
-     * runs before vi-spotify after a reboot, the wheel icon permanently stays Spotify green! */
-    if (access(RADIO_DIR "/cover.png", F_OK) != 0) {
-        FILE *pf = fopen(RADIO_DIR "/cover.png.tmp", "wb");
-        if (pf) {
-            if (fwrite(SPOTIFY_ICON_PNG, 1, sizeof SPOTIFY_ICON_PNG, pf) == sizeof SPOTIFY_ICON_PNG) {
-                fclose(pf);
-                rename(RADIO_DIR "/cover.png.tmp", RADIO_DIR "/cover.png");
-                L("installed persistent Spotify icon at %s/cover.png", RADIO_DIR);
-            } else {
-                fclose(pf);
+    /* Ensure persistent Spotify disco-ball cover.png + station.txt (overwrite if size changed on upgrade) */
+    {
+        struct stat st;
+        int need_icon = (stat(RADIO_DIR "/cover.png", &st) != 0 || (size_t)st.st_size != sizeof SPOTIFY_ICON_PNG);
+        if (need_icon) {
+            FILE *pf = fopen(RADIO_DIR "/cover.png.tmp", "wb");
+            if (pf) {
+                if (fwrite(SPOTIFY_ICON_PNG, 1, sizeof SPOTIFY_ICON_PNG, pf) == sizeof SPOTIFY_ICON_PNG) {
+                    fclose(pf);
+                    rename(RADIO_DIR "/cover.png.tmp", RADIO_DIR "/cover.png");
+                    L("installed Spotify icon at %s/cover.png (%zu bytes)", RADIO_DIR, sizeof SPOTIFY_ICON_PNG);
+                } else {
+                    fclose(pf);
+                }
             }
         }
     }
@@ -1151,7 +1154,7 @@ int main(void) {
     mkdir("/data/vi-patch", 0777);
     mkdir(RADIO_DIR, 0777);
     g_log = fopen(LOG_PATH, "w");
-    L("vi-spotify v1.2.2 starting (pid=%d, LAN TCP :%d)", (int)getpid(), LAN_PORT);
+    L("vi-spotify v1.2.3 starting (pid=%d, LAN TCP :%d)", (int)getpid(), LAN_PORT);
 
     int lock_fd = acquire_lock_port();
     if (lock_fd < 0) {

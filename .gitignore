@@ -4,6 +4,7 @@ spotify-data/
 *.exe
 *.elf
 *.o
+*.syso
 *.log
 config.json
 config.local.json

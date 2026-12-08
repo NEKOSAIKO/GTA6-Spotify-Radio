@@ -11,7 +11,7 @@ import (
 const (
 	Magic             uint32 = 0x31505356 // "VSP1" little-endian
 	ProtoVer          uint32 = 1
-	ExpectedPS5AppVer uint32 = 0x00010202 // v1.2.2 (crash-free persistent Spotify wheel icon)
+	ExpectedPS5AppVer uint32 = 0x00010203 // v1.2.3 (disco-ball Spotify wheel emblem)
 	DefaultPort              = 9125
 	MaxPayload  uint32 = 131072
 	CoverBytes         = 128 * 128 * 4 // 65536 bytes

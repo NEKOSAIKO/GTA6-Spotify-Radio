@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"image"
+	"image/color"
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
@@ -11,6 +12,8 @@ import (
 	"net/http"
 	"os"
 	"time"
+
+	"gta6-spotify-companion/assets"
 )
 
 const (
@@ -99,8 +102,30 @@ func DecodeAndResizeRGBA(data []byte) ([]byte, error) {
 	return out, nil
 }
 
-// DefaultSpotifyIcon generates a crisp 128x128 Spotify-inspired green circle icon with 3 curved arcs.
+// DefaultSpotifyIcon returns the embedded 128x128 Vice City Spotify Disco Ball RGBA icon.
 func DefaultSpotifyIcon() []byte {
+	if len(assets.SpotifyIconPNG) > 0 {
+		if img, _, err := image.Decode(bytes.NewReader(assets.SpotifyIconPNG)); err == nil {
+			b := img.Bounds()
+			if b.Dx() == Size && b.Dy() == Size {
+				out := make([]byte, TotalBytes)
+				for y := 0; y < Size; y++ {
+					for x := 0; x < Size; x++ {
+						c := color.NRGBAModel.Convert(img.At(b.Min.X+x, b.Min.Y+y)).(color.NRGBA)
+						off := (y*Size + x) * 4
+						out[off+0] = c.R
+						out[off+1] = c.G
+						out[off+2] = c.B
+						out[off+3] = c.A
+					}
+				}
+				return out
+			}
+			if rgba, err := DecodeAndResizeRGBA(assets.SpotifyIconPNG); err == nil {
+				return rgba
+			}
+		}
+	}
 	out := make([]byte, TotalBytes)
 	const cx, cy = 63.5, 63.5
 	const radius = 58.0
