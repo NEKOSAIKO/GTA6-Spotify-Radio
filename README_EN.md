@@ -21,9 +21,9 @@ Built on top of `VI-Patch`'s native Custom Radio PCM ring buffer (`RI_STATE`), l
 
 ## Live Demo Video (Captured on PS5 FW 13.6)
 
-[![GTA VI PS5 Spotify Radio Live Demo](docs/demo-cover.jpg)](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4)
+https://github.com/user-attachments/assets/e2c99b97-9c25-47be-9a32-9575fac84e4a
 
-👉 **[Watch / Download Full Demo Video (720p Stereo MP4, 7.6 MB)](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4)**
+*(Direct download mirror: [gta6-spotify-demo.mp4](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4))*
 
 ---
 

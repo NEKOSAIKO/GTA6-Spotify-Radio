@@ -21,11 +21,11 @@
 
 ## 实机演示视频 (PS5 13.6 实录)
 
-> 点击下方实机截图即可播放 / 查看完整 **50 秒 PS5 13.6 实机录屏（含车载 Spotify 音乐、原生电台轮盘歌名显示、`L2 / R2` 手柄切歌、下车静音与上车恢复）**：
+> 完整 50 秒 PS5 13.6 实机录屏（含车载 Spotify 立体声音乐、原生电台轮盘歌名显示、`L2 / R2` 手柄切歌、下车静音与上车恢复，点击下方播放器即可直接带声音播放）：
 
-[![GTA VI PS5 Spotify Radio 实机演示视频](docs/demo-cover.jpg)](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4)
+https://github.com/user-attachments/assets/e2c99b97-9c25-47be-9a32-9575fac84e4a
 
-👉 **[点击观看 / 下载完整实机演示视频 (720p 立体声 MP4, 7.6 MB)](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4)**
+*(如网页加载较慢，也可直接下载：[gta6-spotify-demo.mp4](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4))*
 
 ---
 
