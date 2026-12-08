@@ -5,10 +5,27 @@
 将 **Spotify** 无缝接入越狱版 PS5 *Grand Theft Auto VI* (`PPSA38500`) 的原生游戏内电台轮盘！  
 基于 `VI-Patch` 的原生 Custom Radio 音频环（`RI_STATE`）、实机贴图接口与手柄控制转发开发，**不修改 `vi-patch.elf`，与 `LPZ-Framegen` + `VI-Patch` 完全共存**。
 
+> [!CAUTION]
+> **⚠️ 重要提醒：必须先在 PS5 上安装以下前置插件才能使用！**  
+> 本程序**无法独立运行于未安装前置补丁的 GTA VI**，使用前请务必确认 PS5 已安装并启用：
+> 1. **【必需】[`VI-Patch` (v1.9.5+)](https://github.com/ZiZc3/VI-Patch)** — 提供游戏内 Custom 电台轮盘、`RI_STATE` 音频注入环与手柄切歌转发（必须在 `/data/vi-patch/vipatch.txt` 中开启 `Custom radio=1`）。
+> 2. **【必需】[`elfldr` (PS5 Payload Loader)](https://github.com/ps5-payload-dev/elfldr)** — 监听 PS5 局域网 TCP `9021` 端口，用于 PC 端一键自动推送 `vi-spotify.elf`。
+> 3. **【可选共存】[`LPZ-Framegen`](https://github.com/Lilpez/LPZ-Framegen)** — 已实测与本插件 + `VI-Patch` 100% 完美共存。
+
 > [!IMPORTANT]
 > **开发与实机验证环境说明**  
 > 本项目目前在 **PS5 固件 13.6**（越狱环境 + *Grand Theft Auto VI* `PPSA38500` 中文版 / 英文版）与 **Windows 11 PC** 上完成开发与完整实机联调验证。  
-> 凡是能够正常运行 **`VI-Patch` v1.9.5+** 的 PS5 越狱固件理论上均可通用（取决于 `VI-Patch` 与 `ps5-payload-sdk` 的内核偏移支持情况），欢迎在 Issues 反馈其他固件版本的实测结果。
+> 凡是能够正常运行 **[`VI-Patch` v1.9.5+](https://github.com/ZiZc3/VI-Patch)** 的 PS5 越狱固件理论上均可通用，欢迎在 Issues 反馈其他固件版本的实测结果。
+
+---
+
+## 实机演示视频 (PS5 13.6 实录)
+
+> 点击下方实机截图即可播放 / 查看完整 **50 秒 PS5 13.6 实机录屏（含车载 Spotify 音乐、原生电台轮盘歌名显示、`L2 / R2` 手柄切歌、下车静音与上车恢复）**：
+
+[![GTA VI PS5 Spotify Radio 实机演示视频](docs/demo-cover.jpg)](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4)
+
+👉 **[点击观看 / 下载完整实机演示视频 (720p 立体声 MP4, 7.6 MB)](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4)**
 
 ---
 
@@ -49,9 +66,9 @@
 | 插件 / 组件 | 必需？ | 说明与配置要求 |
 | :--- | :---: | :--- |
 | **PS5 越狱环境** | **必需** | 本项目在 **PS5 固件 13.6** 实机开发测试通过。 |
-| **`elfldr` (Payload Loader)** | **必需** | 需开启局域网 ELF 接收端口（默认 **TCP `9021`**），用于一键推送 `vi-spotify.elf`（或手动将 `vi-spotify.elf` 放入 PS5 自启目录）。 |
-| **`VI-Patch` v1.9.5+** | **必需** | 来源：[ZiZc3/VI-Patch](https://github.com/ZiZc3/VI-Patch)。负责解锁游戏内 Custom 电台、`RI_STATE` 音频注入环、轮盘贴图/文字钩子及 UDP `9112` 手柄指令转发。<br>**必须配置**：确保 PS5 路径 `/data/vi-patch/vipatch.txt` 中包含：<br>`Custom radio=1` |
-| **`LPZ-Framegen`** | 可选 | 完全兼容共存，无需关闭或修改任何设置。 |
+| **[`elfldr` (Payload Loader)](https://github.com/ps5-payload-dev/elfldr)** | **必需** | 项目地址：https://github.com/ps5-payload-dev/elfldr <br>需开启局域网 ELF 接收端口（默认 **TCP `9021`**），用于一键推送 `vi-spotify.elf`（或手动将 `vi-spotify.elf` 放入 PS5 自启目录）。 |
+| **[`VI-Patch` v1.9.5+](https://github.com/ZiZc3/VI-Patch)** | **必需** | 项目地址：https://github.com/ZiZc3/VI-Patch <br>负责解锁游戏内 Custom 电台、`RI_STATE` 音频注入环、轮盘贴图/文字钩子及 UDP `9112` 手柄指令转发。<br>**必须配置**：确保 PS5 路径 `/data/vi-patch/vipatch.txt` 中包含：`Custom radio=1` |
+| **[`LPZ-Framegen`](https://github.com/Lilpez/LPZ-Framegen)** | 可选 | 项目地址：https://github.com/Lilpez/LPZ-Framegen <br>完全兼容共存，无需关闭或修改任何设置。 |
 | **`vi-spotify.elf`** | 内置 | **无需用户手动安装到 PS5！** 已直接内嵌在 PC 端 `GTA6-Spotify-Radio.exe` 中，启动时按需自动推送到 PS5 内存运行（也提供独立 `.elf` 供进阶玩家配置 PS5 开机自启）。 |
 
 > [!TIP]
@@ -229,7 +246,7 @@ powershell -ExecutionPolicy Bypass -File companion\build.ps1
 
 - **[ZiZc3/VI-Patch](https://github.com/ZiZc3/VI-Patch)** — 提供了极为优雅的 GTA VI Custom Radio 音频注入环、轮盘标签及实时贴图接口。
 - **[ps5-payload-dev/sdk](https://github.com/ps5-payload-dev/sdk)** — 开源 PS5 Payload 开发工具链。
-- **[LPZ-Framegen](https://github.com/ZiZc3/VI-Patch)** — 共存测试参考。
+- **[Lilpez/LPZ-Framegen](https://github.com/Lilpez/LPZ-Framegen)** — 共存测试参考。
 - **[devgianlu/go-librespot](https://github.com/devgianlu/go-librespot)** — 可选传统 Spotify Connect 后端支持。
 
 本项目仅供个人技术研究与自制插件学习交流使用，不包含任何游戏受版权保护的资源文件，与 Rockstar Games、Take-Two Interactive、Sony Interactive Entertainment 或 Spotify AB 无任何官方关联。

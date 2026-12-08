@@ -5,10 +5,25 @@
 Stream **Spotify** seamlessly into the native in-game radio wheel of jailbroken PS5 *Grand Theft Auto VI* (`PPSA38500`)!  
 Built on top of `VI-Patch`'s native Custom Radio PCM ring buffer (`RI_STATE`), live wheel texture hook, and UDP `9112` controller forwarding — **requires zero modifications to `vi-patch.elf` and coexists cleanly with `LPZ-Framegen` + `VI-Patch`**.
 
+> [!CAUTION]
+> **⚠️ REQUIRED PREREQUISITE PLUGINS (MUST BE INSTALLED FIRST)**  
+> This tool **cannot work standalone** — you MUST have the following PS5 plugins installed and active before running it:
+> 1. **[REQUIRED] [`VI-Patch` (v1.9.5+)](https://github.com/ZiZc3/VI-Patch)** — Provides the in-game Custom Radio wheel, `RI_STATE` PCM ring buffer, and controller forwarding (`Custom radio=1` in `/data/vi-patch/vipatch.txt`).
+> 2. **[REQUIRED] [`elfldr` (PS5 Payload Loader)](https://github.com/ps5-payload-dev/elfldr)** — Listens on LAN TCP `9021` so the PC companion can auto-push `vi-spotify.elf`.
+> 3. **[Optional, Coexists Cleanly] [`LPZ-Framegen`](https://github.com/Lilpez/LPZ-Framegen)** — Verified 100% compatible alongside `VI-Patch` + `GTA6-Spotify-Radio`.
+
 > [!IMPORTANT]
 > **Development & Tested Environment**  
 > Currently developed and verified on **PS5 Firmware 13.6** (jailbroken + *Grand Theft Auto VI* `PPSA38500`) with a **Windows 11 PC**.  
-> Other jailbroken PS5 firmwares supported by **`VI-Patch` v1.9.5+** and `ps5-payload-sdk` should also work — feedback via Issues is welcome!
+> Other jailbroken PS5 firmwares supported by **[`VI-Patch` v1.9.5+](https://github.com/ZiZc3/VI-Patch)** and `ps5-payload-sdk` should also work — feedback via Issues is welcome!
+
+---
+
+## Live Demo Video (Captured on PS5 FW 13.6)
+
+[![GTA VI PS5 Spotify Radio Live Demo](docs/demo-cover.jpg)](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4)
+
+👉 **[Watch / Download Full Demo Video (720p Stereo MP4, 7.6 MB)](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio/releases/download/v1.2.3/gta6-spotify-demo.mp4)**
 
 ---
 
@@ -33,9 +48,9 @@ Built on top of `VI-Patch`'s native Custom Radio PCM ring buffer (`RI_STATE`), l
 | Requirement | Required? | Notes |
 | :--- | :---: | :--- |
 | **Jailbroken PS5** | **Yes** | Developed and verified on **PS5 Firmware 13.6**. |
-| **`elfldr` (Payload Loader)** | **Yes** | Listening on LAN **TCP `9021`** for one-click payload delivery (or place `vi-spotify.elf` in your PS5 autoload directory). |
-| **`VI-Patch` v1.9.5+** | **Yes** | From [ZiZc3/VI-Patch](https://github.com/ZiZc3/VI-Patch). Must have `Custom radio=1` enabled in `/data/vi-patch/vipatch.txt`. |
-| **`LPZ-Framegen`** | Optional | 100% compatible coexistence. |
+| **[`elfldr` (Payload Loader)](https://github.com/ps5-payload-dev/elfldr)** | **Yes** | https://github.com/ps5-payload-dev/elfldr — Listening on LAN **TCP `9021`** for one-click payload delivery (or place `vi-spotify.elf` in your PS5 autoload directory). |
+| **[`VI-Patch` v1.9.5+](https://github.com/ZiZc3/VI-Patch)** | **Yes** | https://github.com/ZiZc3/VI-Patch — Must have `Custom radio=1` enabled in `/data/vi-patch/vipatch.txt`. |
+| **[`LPZ-Framegen`](https://github.com/Lilpez/LPZ-Framegen)** | Optional | https://github.com/Lilpez/LPZ-Framegen — 100% compatible coexistence. |
 | **`vi-spotify.elf`** | Built-in | **No manual PS5 installation required** — embedded inside `GTA6-Spotify-Radio.exe` and pushed on demand. |
 
 > No manual MP3/WAV files are needed on PS5: `vi-spotify.elf` automatically creates a tiny silent placeholder WAV and `folders.txt` under `/data/vi-patch/radio/` so `VI-Patch` activates the Custom station cleanly.
